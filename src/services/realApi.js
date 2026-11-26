@@ -1024,19 +1024,23 @@ const normaliseDeposit = (d) => {
  *   name            → supplierName
  *   slug            → supplierCode
  *   baseUrl         → baseUrl
- *   apiToken        → bearerToken (and apiKey alias)
- *   apiKey (legacy)  → apiKey
+ *   Provider credentials never leave the backend. Only a presence flag is
+ *   returned; a newly entered token is sent once during create/rotation.
  *   isActive        → isActive
  *   syncInterval    → syncInterval
  *   supportedFeatures → feature flags
  */
 const normaliseProvider = (p) => {
   if (!p) return null;
+  const safeProvider = { ...p };
+  delete safeProvider.apiToken;
+  delete safeProvider.apiKey;
+  delete safeProvider.effectiveToken;
   const id = p._id || p.id;
-  const effectiveToken = p.apiToken || p.apiKey || '';
+  const hasApiToken = Boolean(p.hasApiToken || p.apiToken || p.apiKey);
 
   return {
-    ...p,
+    ...safeProvider,
     id,
     _id: undefined,
     // Name & code
@@ -1046,9 +1050,10 @@ const normaliseProvider = (p) => {
     name: p.name || p.supplierName || '',
     // API config
     baseUrl: p.baseUrl || '',
-    apiKey: effectiveToken,
-    bearerToken: effectiveToken,
-    authType: effectiveToken ? 'bearer_token' : 'none',
+    apiKey: '',
+    bearerToken: '',
+    hasApiToken,
+    authType: hasApiToken ? 'bearer_token' : 'none',
     supplierType: 'api',
     // Status
     isActive: p.isActive !== false,
@@ -1100,7 +1105,7 @@ const providerToBE = (fe) => {
 
   // API token: FE may store it in apiKey, bearerToken, or apiToken
   const token = trimValue(fe.bearerToken || fe.apiKey || fe.apiToken);
-  if (token !== undefined) body.apiToken = token;
+  if (typeof token === 'string' && token.length > 0) body.apiToken = token;
 
   // Active status
   if (fe.isActive !== undefined) body.isActive = fe.isActive;
