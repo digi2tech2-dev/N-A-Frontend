@@ -1,3 +1,4 @@
+import { PrivateImage, PrivateAssetLink } from '../components/ui/PrivateAsset';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
@@ -527,7 +528,7 @@ const PaymentDetails = ({
         >
           <div className="flex items-center gap-3">
             {method.image || group?.image ? (
-              <img
+              <PrivateImage
                 src={resolveImageUrl(method.image || group.image)}
                 alt={method.name}
                 loading="lazy"
@@ -858,7 +859,7 @@ const PaymentDetails = ({
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
               {dir === 'rtl' ? 'دفع آمن' : 'Secure payment'}
             </span>
-            <a
+            <PrivateAssetLink
               href={supportWhatsAppHref}
               target="_blank"
               rel="noreferrer"
@@ -866,7 +867,7 @@ const PaymentDetails = ({
             >
               <MessageCircle className="h-3.5 w-3.5" />
               {dir === 'rtl' ? 'الدعم عبر واتساب' : 'WhatsApp support'}
-            </a>
+            </PrivateAssetLink>
           </div>
         </motion.form>
         </div>

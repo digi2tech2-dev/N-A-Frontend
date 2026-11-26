@@ -89,7 +89,7 @@ const Account = () => {
             currentPassword: 'Current password',
             newPassword: 'New password',
             confirmPassword: 'Confirm new password',
-            passwordHint: 'Use at least 8 characters including uppercase, lowercase, and a number.',
+            passwordHint: 'Use at least 12 characters, at most 72 UTF-8 bytes, including uppercase, lowercase, and a number.',
             saveLabel: 'Save changes',
             cancelLabel: 'Cancel',
             dirtyHint: 'You have unsaved changes.',
@@ -105,7 +105,7 @@ const Account = () => {
             validationEmail: 'Enter a valid email format.',
             validationPhone: 'Enter a valid phone number.',
             validationCurrentPassword: 'Current password is required to change password.',
-            validationPasswordLength: 'New password must be at least 8 characters.',
+            validationPasswordLength: 'New password must contain at least 12 characters and at most 72 UTF-8 bytes.',
             validationPasswordPattern: 'Password must include uppercase, lowercase, and a number.',
             validationPasswordMatch: 'Confirmation password does not match.',
             invalidImageType: 'Invalid image type. Use JPG, JPEG, PNG, or WEBP.',
@@ -140,7 +140,7 @@ const Account = () => {
             currentPassword: 'كلمة المرور الحالية',
             newPassword: 'كلمة المرور الجديدة',
             confirmPassword: 'تأكيد كلمة المرور الجديدة',
-            passwordHint: 'استخدم 8 أحرف على الأقل تتضمن حرفًا كبيرًا وصغيرًا ورقمًا.',
+            passwordHint: 'استخدم 12 حرفًا على الأقل وبحد أقصى 72 بايت UTF-8، تتضمن حرفًا كبيرًا وصغيرًا ورقمًا.',
             saveLabel: 'حفظ التعديلات',
             cancelLabel: 'إلغاء',
             dirtyHint: 'لديك تغييرات غير محفوظة.',
@@ -156,7 +156,7 @@ const Account = () => {
             validationEmail: 'أدخل بريدًا إلكترونيًا بصيغة صحيحة.',
             validationPhone: 'أدخل رقم هاتف بصيغة صحيحة.',
             validationCurrentPassword: 'كلمة المرور الحالية مطلوبة لتغيير كلمة المرور.',
-            validationPasswordLength: 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.',
+            validationPasswordLength: 'كلمة المرور الجديدة يجب أن تكون 12 حرفًا على الأقل وبحد أقصى 72 بايت UTF-8.',
             validationPasswordPattern: 'كلمة المرور يجب أن تحتوي على حرف كبير وصغير ورقم.',
             validationPasswordMatch: 'تأكيد كلمة المرور غير مطابق.',
             invalidImageType: 'نوع الصورة غير صالح. استخدم JPG أو JPEG أو PNG أو WEBP.',
@@ -374,7 +374,7 @@ const Account = () => {
 
     if (!passwordForm.current) validationErrors.currentPassword = text.validationCurrentPassword;
     if (!passwordForm.next) validationErrors.nextPassword = text.validationRequired;
-    else if (passwordForm.next.length < 8) validationErrors.nextPassword = text.validationPasswordLength;
+    else if (passwordForm.next.length < 12 || new TextEncoder().encode(passwordForm.next).length > 72) validationErrors.nextPassword = text.validationPasswordLength;
     else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(passwordForm.next)) {
       validationErrors.nextPassword = text.validationPasswordPattern;
     }
@@ -585,7 +585,8 @@ const Account = () => {
           email: savedProfile.email,
           username: savedProfile.username,
           phone: savedProfile.phone,
-          password: passwordForm.next
+          password: passwordForm.next,
+          currentPassword: passwordForm.current
         },
         user
       );
@@ -601,6 +602,8 @@ const Account = () => {
       }));
       setSaveState({ type: 'success', message: text.saveSuccess });
       addToast(text.saveSuccess, 'success');
+      await useAuthStore.getState().logout();
+      window.location.assign('/auth');
     } catch (error) {
       const message = getReadableErrorMessage(error, text.saveError, { language });
       setSaveState({ type: 'error', message });
