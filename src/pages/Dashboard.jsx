@@ -136,7 +136,7 @@ const Dashboard = () => {
               </span>
               <div className="min-w-0">
                 <p className="whitespace-nowrap text-[0.62rem] font-black text-[var(--color-text)] sm:text-[0.68rem]">
-                  {language === 'ar' ? 'حماية إضافية لحسابك' : 'Extra account protection'}
+                  {language === 'ar' ? 'تأكيد بريدك الإلكتروني مطلوب للدخول' : 'Email verification is required'}
                 </p>
               </div>
             </div>
@@ -145,7 +145,7 @@ const Dashboard = () => {
               to="/account-security"
               className="security-promo-banner__action inline-flex h-7 shrink-0 items-center justify-center gap-1 px-2 text-[0.58rem] font-black sm:text-[0.64rem]"
             >
-              <span>{language === 'ar' ? 'تفعيل الحماية' : 'Protect now'}</span>
+              <span>{language === 'ar' ? 'إعدادات البريد' : 'Email settings'}</span>
               <ArrowUpRight className="h-3 w-3" strokeWidth={2.3} />
             </Link>
           </div>

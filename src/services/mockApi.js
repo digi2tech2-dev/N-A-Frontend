@@ -22,7 +22,6 @@ import {
 } from '../utils/transactionCurrency';
 
 const DELAY = 800; // Simulated network latency in ms
-const ACCOUNT_SECURITY_STORAGE_KEY = 'kanz-coins-account-security-v1';
 const AUTH_STORAGE_KEY = 'auth-storage';
 
 // In-memory simulated "Database"; auth uses localStorage to match real persistence.
@@ -188,15 +187,7 @@ const sanitizeUser = (user) => {
   };
 };
 
-const isMockTwoFactorEnabled = (userId) => {
-  // Moved to in-memory store; no localStorage access.
-  try {
-    const store = __inMemoryDB[ACCOUNT_SECURITY_STORAGE_KEY] || {};
-    return Boolean(store?.[userId]?.twoFactorEnabled);
-  } catch {
-    return false;
-  }
-};
+const isMockTwoFactorEnabled = () => true;
 
 const secureUsersInDb = async (db) => {
   const users = db?.state?.users || [];
@@ -750,6 +741,9 @@ const mockApi = {
       const db = getDB('admin-storage', { state: { users: mockUsers } });
       const user = (db.state.users || mockUsers).find((entry) => String(entry.id) === String(userId));
       if (!user) throw new Error('User not found');
+      user.twoFactorEnabled = true;
+      user.isTwoFactorEnabled = true;
+      saveDB('admin-storage', db);
       return { user: sanitizeUser(user), token: 'mock-jwt-token-2fa' };
     },
 
@@ -766,12 +760,9 @@ const mockApi = {
       return { twoFactorEnabled: true };
     },
 
-    disableTwoFactor: async ({ password, token, code }) => {
+    disableTwoFactor: async () => {
       await new Promise(resolve => setTimeout(resolve, DELAY));
-      if (!String(password || token || code || '').trim()) {
-        throw new Error('Password or 2FA code is required');
-      }
-      return { twoFactorEnabled: false };
+      throw new Error('Two-factor authentication is required for every account and cannot be disabled');
     },
 
     loginWithGoogle: async () => {
